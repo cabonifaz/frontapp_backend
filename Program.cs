@@ -99,6 +99,19 @@ if (app.Environment.IsDevelopment() || Environment.GetEnvironmentVariable("ENABL
     app.UseSwaggerUI();
 }
 
+// Imágenes subidas por los usuarios (lectura pública; los nombres son aleatorios)
+Directory.CreateDirectory(AppFronton.Helpers.AlmacenImagenes.Carpeta);
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = new Microsoft.Extensions.FileProviders.PhysicalFileProvider(AppFronton.Helpers.AlmacenImagenes.Carpeta),
+    RequestPath  = AppFronton.Helpers.AlmacenImagenes.Ruta,
+    OnPrepareResponse = ctx =>
+    {
+        ctx.Context.Response.Headers["X-Content-Type-Options"] = "nosniff";
+        ctx.Context.Response.Headers["Cache-Control"] = "public, max-age=31536000, immutable";
+    }
+});
+
 app.UseCors();
 app.UseAuthentication();
 app.UseAuthorization();

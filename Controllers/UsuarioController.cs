@@ -235,6 +235,16 @@ public class UsuarioController(AppDbContext db) : ControllerBase
         if (Convert.ToInt32(result["p_exito"]) == 0)
             return BadRequest(new { mensaje = result["p_mensaje"] });
 
+        // Fotos que subió a nuestro servidor
+        try
+        {
+            AlmacenImagenes.BorrarDeUsuario(idUsuario);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"No se pudieron borrar las imágenes del usuario {idUsuario}: {ex.Message}");
+        }
+
         // Mensajes del chat: si MongoDB falla no se revierte la eliminación (la cuenta ya está anonimizada)
         try
         {

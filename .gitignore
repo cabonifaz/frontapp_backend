@@ -12,3 +12,6 @@ obj/
 
 # Logs
 *.log
+
+# Imagenes subidas en local
+uploads/
