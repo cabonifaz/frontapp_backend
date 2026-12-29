@@ -1,3 +1,4 @@
+using System.Text.Json;
 using AppFronton.Data;
 using AppFronton.Helpers;
 using Microsoft.AspNetCore.Authorization;
@@ -111,6 +112,47 @@ public class UsuarioController(AppDbContext db) : ControllerBase
         var rows = await SpHelper.QueryAsync(conn, "sp_deporte_listar_disponibles",
             new() { ["p_id_usuario"] = idUsuario });
         return Ok(rows);
+    }
+
+    // APP-AVO-075 ─ PUT api/Usuario/deportes   body: { "ids": [17, 19] }   (entre 1 y 3 deportes)
+    [HttpPut("deportes")]
+    public async Task<IActionResult> GuardarDeportes([FromBody] Dictionary<string, object?> body)
+    {
+        var idUsuario = JwtHelper.GetUserId(HttpContext);
+        var ids = body.GetValueOrDefault("ids") is JsonElement el && el.ValueKind == JsonValueKind.Array
+            ? el.GetRawText()
+            : null;
+
+        using var conn = db.CreateConnection();
+        var result = await SpHelper.ExecuteAsync(conn, "sp_usuario_guardar_deportes",
+            inParams: new() { ["p_id_usuario"] = idUsuario, ["p_ids"] = ids },
+            outParams: new()
+            {
+                ["p_exito"]   = MySqlDbType.Byte,
+                ["p_mensaje"] = MySqlDbType.VarChar
+            });
+
+        if (Convert.ToInt32(result["p_exito"]) == 0)
+            return BadRequest(new { mensaje = result["p_mensaje"] });
+
+        return Ok(new { exito = true, mensaje = result["p_mensaje"] });
+    }
+
+    // APP-AVO-077 ─ PUT api/Usuario/deporte-uso   body: { "id_deporte": 17 }   (entró a ese deporte)
+    [HttpPut("deporte-uso")]
+    public async Task<IActionResult> MarcarDeporteUso([FromBody] Dictionary<string, object?> body)
+    {
+        var idUsuario = JwtHelper.GetUserId(HttpContext);
+        using var conn = db.CreateConnection();
+        var result = await SpHelper.ExecuteAsync(conn, "sp_usuario_deporte_marcar_uso",
+            inParams: new() { ["p_id_usuario"] = idUsuario, ["p_id_deporte"] = body.GetValueOrDefault("id_deporte") },
+            outParams: new()
+            {
+                ["p_exito"]   = MySqlDbType.Byte,
+                ["p_mensaje"] = MySqlDbType.VarChar
+            });
+
+        return Ok(new { exito = Convert.ToInt32(result["p_exito"]) == 1 });
     }
 
     // GET api/Usuario/mis-resultados?pagina=1&tamano_pagina=10
