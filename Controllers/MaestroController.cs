@@ -29,6 +29,30 @@ public class MaestroController(AppDbContext db) : ControllerBase
         return Ok(rows);
     }
 
+    // Selector de canchas ─ GET api/Maestro/clubes-canchas?id_deporte=17
+    // Clubes con su cantidad de canchas; el club del usuario va primero (es_mi_club = 1).
+    [Authorize]
+    [HttpGet("clubes-canchas")]
+    public async Task<IActionResult> ClubesCanchas([FromQuery] int? id_deporte)
+    {
+        var idUsuario = JwtHelper.GetUserId(HttpContext);
+        using var conn = db.CreateConnection();
+        var rows = await SpHelper.QueryAsync(conn, "sp_club_listar_con_canchas",
+            new() { ["p_id_usuario"] = idUsuario, ["p_id_deporte"] = id_deporte });
+        return Ok(rows);
+    }
+
+    // Selector de canchas ─ GET api/Maestro/clubes/{idClub}/canchas?id_deporte=17
+    [Authorize]
+    [HttpGet("clubes/{idClub:int}/canchas")]
+    public async Task<IActionResult> CanchasDeClub(int idClub, [FromQuery] int? id_deporte)
+    {
+        using var conn = db.CreateConnection();
+        var rows = await SpHelper.QueryAsync(conn, "sp_club_canchas",
+            new() { ["p_id_club"] = idClub, ["p_id_deporte"] = id_deporte });
+        return Ok(rows);
+    }
+
     // GET api/Maestro/deportes
     [HttpGet("deportes")]
     public async Task<IActionResult> Deportes()
