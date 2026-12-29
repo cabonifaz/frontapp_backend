@@ -4,6 +4,7 @@ using AppFronton.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MySqlConnector;
+using System.Text.Json;
 
 namespace AppFronton.Controllers;
 
@@ -11,6 +12,19 @@ namespace AppFronton.Controllers;
 [Authorize]
 public class PartidoController(AppDbContext db) : ControllerBase
 {
+    // POST api/Partido/mixtos   body: { "ids": [1091, 1090] }
+    // De esa lista de partidos, devuelve cuáles son de dobles con jugadores de los dos géneros
+    [HttpPost("api/Partido/mixtos")]
+    public async Task<IActionResult> Mixtos([FromBody] Dictionary<string, object?> body)
+    {
+        var ids = body.GetValueOrDefault("ids") is JsonElement el && el.ValueKind == JsonValueKind.Array
+            ? el.GetRawText()
+            : "[]";
+        using var conn = db.CreateConnection();
+        var rows = await SpHelper.QueryAsync(conn, "sp_partido_mixtos", new() { ["p_ids"] = ids });
+        return Ok(rows);
+    }
+
     // ── Buscar ───────────────────────────────────────────────────────────────
 
     [HttpGet("api/PartidoRankeado/buscar")]

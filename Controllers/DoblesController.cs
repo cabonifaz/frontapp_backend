@@ -89,6 +89,18 @@ public class DoblesController(AppDbContext db) : ControllerBase
         return Ok(rows);
     }
 
+    // GET api/Dobles/mis-convocatorias?id_deporte=17
+    // Las convocatorias de dobles que yo publiqué (o donde soy el compañero), todavía abiertas
+    [HttpGet("api/Dobles/mis-convocatorias")]
+    public async Task<IActionResult> MisConvocatorias([FromQuery] int? id_deporte)
+    {
+        var idUsuario = JwtHelper.GetUserId(HttpContext);
+        using var conn = db.CreateConnection();
+        var rows = await SpHelper.QueryAsync(conn, "sp_dobles_mis_convocatorias",
+            new() { ["p_id_usuario"] = idUsuario, ["p_id_deporte"] = id_deporte });
+        return Ok(rows);
+    }
+
     // GET api/Dobles/pendientes?id_deporte=17
     // Invitaciones recibidas + parejas que retan mi convocatoria
     [HttpGet("api/Dobles/pendientes")]
