@@ -114,6 +114,17 @@ public class UsuarioController(AppDbContext db) : ControllerBase
         return Ok(rows);
     }
 
+    // APP-AVO-065 / 075 ─ GET api/Usuario/club-deportes/{idUsuario}
+    // Club y deportes que practica un jugador (se muestran en su perfil y en el de otros jugadores)
+    [HttpGet("club-deportes/{idUsuario:int}")]
+    public async Task<IActionResult> ClubDeportes(int idUsuario)
+    {
+        using var conn = db.CreateConnection();
+        var rows = await SpHelper.QueryAsync(conn, "sp_usuario_club_deportes",
+            new() { ["p_id_usuario"] = idUsuario });
+        return Ok(rows.FirstOrDefault());
+    }
+
     // APP-AVO-065 ─ PUT api/Usuario/club   body: { "id_club": 12 }   (null = no pertenezco a ningún club)
     [HttpPut("club")]
     public async Task<IActionResult> ActualizarClub([FromBody] Dictionary<string, object?> body)
