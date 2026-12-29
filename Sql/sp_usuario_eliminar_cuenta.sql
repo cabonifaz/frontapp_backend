@@ -99,6 +99,7 @@ proc: BEGIN
     WHERE id_usuario_deporte IN (SELECT id_usuario_deporte FROM usuario_deporte WHERE id_usuario = p_id_usuario);
     DELETE FROM usuario_profesor_info WHERE id_usuario = p_id_usuario;
     DELETE FROM usuario_push_token    WHERE id_usuario = p_id_usuario;
+    DELETE FROM usuario_deporte_elegido WHERE id_usuario = p_id_usuario;
     DELETE FROM amistad               WHERE id_usuario_solicitante = p_id_usuario OR id_usuario_receptor = p_id_usuario;
     DELETE FROM seguimiento           WHERE id_seguidor = p_id_usuario OR id_seguido = p_id_usuario;
     DELETE FROM notificacion          WHERE id_usuario = p_id_usuario;
@@ -113,7 +114,7 @@ proc: BEGIN
         correo = CONCAT('eliminado_', id_usuario, '@eliminado.invalid'),
         contrasena_hash = NULL, telefono = NULL, fecha_nacimiento = NULL, sobre_mi = NULL,
         direccion = NULL, foto_perfil_url = NULL, id_mano_dominante = NULL,
-        es_profesor = 0, estado = 0, fecha_modificacion = NOW()
+        es_profesor = 0, id_club = NULL, estado = 0, fecha_modificacion = NOW()
     WHERE id_usuario = p_id_usuario;
 
     COMMIT;

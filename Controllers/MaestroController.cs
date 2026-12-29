@@ -20,6 +20,15 @@ public class MaestroController(AppDbContext db) : ControllerBase
         return Ok(rows);
     }
 
+    // APP-AVO-064 ─ GET api/Maestro/clubes   (abierto: también se usa durante el registro)
+    [HttpGet("clubes")]
+    public async Task<IActionResult> Clubes()
+    {
+        using var conn = db.CreateConnection();
+        var rows = await SpHelper.QueryAsync(conn, "sp_club_listar");
+        return Ok(rows);
+    }
+
     // GET api/Maestro/deportes
     [HttpGet("deportes")]
     public async Task<IActionResult> Deportes()

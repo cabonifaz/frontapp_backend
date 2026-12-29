@@ -114,6 +114,30 @@ public class UsuarioController(AppDbContext db) : ControllerBase
         return Ok(rows);
     }
 
+    // APP-AVO-065 ─ PUT api/Usuario/club   body: { "id_club": 12 }   (null = no pertenezco a ningún club)
+    [HttpPut("club")]
+    public async Task<IActionResult> ActualizarClub([FromBody] Dictionary<string, object?> body)
+    {
+        var idUsuario = JwtHelper.GetUserId(HttpContext);
+        object? idClub = null;
+        if (body.GetValueOrDefault("id_club") is JsonElement el && el.ValueKind == JsonValueKind.Number)
+            idClub = el.GetInt32();
+
+        using var conn = db.CreateConnection();
+        var result = await SpHelper.ExecuteAsync(conn, "sp_usuario_actualizar_club",
+            inParams: new() { ["p_id_usuario"] = idUsuario, ["p_id_club"] = idClub },
+            outParams: new()
+            {
+                ["p_exito"]   = MySqlDbType.Byte,
+                ["p_mensaje"] = MySqlDbType.VarChar
+            });
+
+        if (Convert.ToInt32(result["p_exito"]) == 0)
+            return BadRequest(new { mensaje = result["p_mensaje"] });
+
+        return Ok(new { exito = true, mensaje = result["p_mensaje"] });
+    }
+
     // APP-AVO-075 ─ PUT api/Usuario/deportes   body: { "ids": [17, 19] }   (entre 1 y 3 deportes)
     [HttpPut("deportes")]
     public async Task<IActionResult> GuardarDeportes([FromBody] Dictionary<string, object?> body)
