@@ -191,6 +191,31 @@ public class UsuarioController(AppDbContext db) : ControllerBase
         return Ok(new { exito = true, mensaje = result["p_mensaje"] });
     }
 
+    // APP-AVO-063: el género se puede cambiar desde Editar perfil
+    // PUT api/Usuario/genero   body: { "codigo": "GENERO_MASCULINO" | "GENERO_FEMENINO" }
+    [HttpPut("genero")]
+    public async Task<IActionResult> ActualizarGenero([FromBody] Dictionary<string, object?> body)
+    {
+        var idUsuario = JwtHelper.GetUserId(HttpContext);
+        using var conn = db.CreateConnection();
+        var result = await SpHelper.ExecuteAsync(conn, "sp_usuario_actualizar_genero",
+            inParams: new()
+            {
+                ["p_id_usuario"] = idUsuario,
+                ["p_codigo"]     = body.GetValueOrDefault("codigo")
+            },
+            outParams: new()
+            {
+                ["p_exito"]   = MySqlDbType.Byte,
+                ["p_mensaje"] = MySqlDbType.VarChar
+            });
+
+        if (Convert.ToInt32(result["p_exito"]) == 0)
+            return BadRequest(new { mensaje = result["p_mensaje"] });
+
+        return Ok(new { exito = true, mensaje = result["p_mensaje"] });
+    }
+
     // NUEVO (APP-AVO-036)
     // PUT api/Usuario/mano-dominante   body: { "codigo": "MANO_DIESTRO" | "MANO_ZURDO" | "MANO_AMBIDIESTRO" }
     [HttpPut("mano-dominante")]
